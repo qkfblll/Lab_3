@@ -3,9 +3,6 @@ using лаба3.Core.Models;
 
 namespace лаба3.Core.Abilities.Abilities
 {
-    /// <summary>
-    /// Активная способность: Лечение - восстанавливает здоровье
-    /// </summary>
     [DataContract]
     public class HealAbility : ActiveAbilityBase
     {

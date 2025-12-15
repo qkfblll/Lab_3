@@ -42,6 +42,7 @@
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Xml" />
     <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="Microsoft.VisualStudio.QualityTools.UnitTestFramework" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Core\Abilities\Abilities\BloodFuryAbility.cs" />
@@ -56,6 +57,7 @@
     <Compile Include="Core\GameState\GameState.cs" />
     <Compile Include="Core\Models\IUnit.cs" />
     <Compile Include="Core\Models\Position.cs" />
+    <Compile Include="Core\Models\Side.cs" />
     <Compile Include="Core\Models\Unit.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

@@ -1,47 +1,72 @@
 using System;
 using лаба3.Core.Models;
-using лаба3.Tests;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace лаба3.Tests
 {
-    /// <summary>
-    /// Тесты для класса Position
-    /// </summary>
+    [TestClass]
     public class PositionTests
     {
-        public static void RunAllTests()
+        [TestMethod]
+        public void Test_Position_ValidCreation()
         {
-            TestDistanceTo();
-            TestManhattanDistance();
-            TestEquals();
-            Console.WriteLine("Все тесты Position пройдены успешно!");
+            // Arrange & Act
+            var position = new Position(5, 10);
+
+            // Assert
+            Assert.AreEqual(5, position.X);
+            Assert.AreEqual(10, position.Y);
         }
 
-        static void TestDistanceTo()
+        [TestMethod]
+        public void Test_Position_DistanceTo_Valid()
         {
+            // Arrange
             var pos1 = new Position(0, 0);
             var pos2 = new Position(3, 4);
+
+            // Act
             double distance = pos1.DistanceTo(pos2);
-            TestHelper.AssertEquals(5.0, distance, 0.001, "Расстояние должно быть 5.0");
+
+            // Assert
+            Assert.AreEqual(5.0, distance, 0.001, "Расстояние должно быть 5.0");
         }
 
-        static void TestManhattanDistance()
+        [TestMethod]
+        public void Test_Position_ManhattanDistance_Valid()
         {
+            // Arrange
             var pos1 = new Position(1, 1);
             var pos2 = new Position(4, 5);
+
+            // Act
             int distance = pos1.ManhattanDistance(pos2);
-            TestHelper.AssertEquals(7, distance, "Манхэттенское расстояние должно быть 7");
+
+            // Assert
+            Assert.AreEqual(7, distance, "Манхэттенское расстояние должно быть 7");
         }
 
-        static void TestEquals()
+        [TestMethod]
+        public void Test_Position_Equals_SamePosition()
         {
+            // Arrange
             var pos1 = new Position(5, 10);
             var pos2 = new Position(5, 10);
-            var pos3 = new Position(5, 11);
 
-            TestHelper.AssertTrue(pos1.Equals(pos2), "Позиции должны быть равны");
-            TestHelper.AssertFalse(pos1.Equals(pos3), "Позиции не должны быть равны");
+            // Act & Assert
+            Assert.IsTrue(pos1.Equals(pos2), "Позиции должны быть равны");
+            Assert.IsTrue(pos1.Equals((object)pos2), "Позиции должны быть равны (object)");
+        }
+
+        [TestMethod]
+        public void Test_Position_Equals_DifferentPosition()
+        {
+            // Arrange
+            var pos1 = new Position(5, 10);
+            var pos2 = new Position(5, 11);
+
+            // Act & Assert
+            Assert.IsFalse(pos1.Equals(pos2), "Позиции не должны быть равны");
         }
     }
 }
-

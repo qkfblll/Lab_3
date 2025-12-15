@@ -6,9 +6,6 @@ using лаба3.Core.Models;
 
 namespace лаба3.Core.Board
 {
-    /// <summary>
-    /// Игровое поле с преградами
-    /// </summary>
     [Serializable]
     [DataContract]
     public class GameBoard
@@ -66,10 +63,6 @@ namespace лаба3.Core.Board
             }
         }
 
-        /// <summary>
-        /// После десериализации привязывает размещения к экземплярам Unit из общего списка,
-        /// чтобы словарь и список использовали одни и те же ссылки на объекты.
-        /// </summary>
         public void RebindUnits(IEnumerable<Unit> units)
         {
             if (units == null)
@@ -120,18 +113,12 @@ namespace лаба3.Core.Board
             return cells;
         }
 
-        /// <summary>
-        /// Проверяет, находится ли позиция в пределах поля
-        /// </summary>
         public bool IsValidPosition(Position pos)
         {
             if (pos == null) return false;
             return pos.X >= 0 && pos.X < Width && pos.Y >= 0 && pos.Y < Height;
         }
 
-        /// <summary>
-        /// Получает тип клетки
-        /// </summary>
         public CellType GetCellType(Position pos)
         {
             if (!IsValidPosition(pos))
@@ -140,9 +127,6 @@ namespace лаба3.Core.Board
             return Cells[pos.X][pos.Y];
         }
 
-        /// <summary>
-        /// Устанавливает тип клетки
-        /// </summary>
         public void SetCellType(Position pos, CellType cellType)
         {
             if (!IsValidPosition(pos))
@@ -151,9 +135,6 @@ namespace лаба3.Core.Board
             Cells[pos.X][pos.Y] = cellType;
         }
 
-        /// <summary>
-        /// Проверяет, можно ли переместиться на позицию
-        /// </summary>
         public bool CanMoveTo(Position pos)
         {
             if (!IsValidPosition(pos))
@@ -165,9 +146,6 @@ namespace лаба3.Core.Board
             return !_units.ContainsKey(pos);
         }
 
-        /// <summary>
-        /// Размещает существо на поле
-        /// </summary>
         public bool PlaceUnit(IUnit unit, Position position)
         {
             if (unit == null || position == null)
@@ -190,9 +168,6 @@ namespace лаба3.Core.Board
             return true;
         }
 
-        /// <summary>
-        /// Удаляет существо с поля
-        /// </summary>
         public void RemoveUnit(IUnit unit)
         {
             if (unit == null) return;
@@ -205,9 +180,6 @@ namespace лаба3.Core.Board
             RemovePlacement(unit);
         }
 
-        /// <summary>
-        /// Получает существо на позиции
-        /// </summary>
         public IUnit GetUnitAt(Position pos)
         {
             if (pos == null || !IsValidPosition(pos))
@@ -217,9 +189,6 @@ namespace лаба3.Core.Board
             return unit;
         }
 
-        /// <summary>
-        /// Получает все позиции с преградами
-        /// </summary>
         public List<Position> GetObstacles()
         {
             var obstacles = new List<Position>();
@@ -236,17 +205,11 @@ namespace лаба3.Core.Board
             return obstacles;
         }
 
-        /// <summary>
-        /// Получает все существа на поле
-        /// </summary>
         public IEnumerable<IUnit> GetAllUnits()
         {
             return _units.Values;
         }
 
-        /// <summary>
-        /// Добавляет преграду на позицию
-        /// </summary>
         public void AddObstacle(Position pos)
         {
             if (IsValidPosition(pos) && GetCellType(pos) == CellType.Empty && !_units.ContainsKey(pos))
@@ -255,9 +218,6 @@ namespace лаба3.Core.Board
             }
         }
 
-        /// <summary>
-        /// Находит путь между двумя позициями (упрощенная версия)
-        /// </summary>
         public bool HasPath(Position from, Position to, int maxDistance)
         {
             if (!IsValidPosition(from) || !IsValidPosition(to))
@@ -293,9 +253,6 @@ namespace лаба3.Core.Board
         }
     }
 
-    /// <summary>
-    /// DTO для сериализации размещений юнитов
-    /// </summary>
     [DataContract]
     public class UnitPlacement
     {

@@ -4,9 +4,6 @@ using лаба3.Core.Models;
 
 namespace лаба3.Core.Abilities
 {
-    /// <summary>
-    /// Базовый класс для пассивных способностей
-    /// </summary>
     [Serializable]
     [DataContract]
     public abstract class PassiveAbilityBase : IPassiveAbility

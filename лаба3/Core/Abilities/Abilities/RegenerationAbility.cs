@@ -3,9 +3,6 @@ using лаба3.Core.Models;
 
 namespace лаба3.Core.Abilities.Abilities
 {
-    /// <summary>
-    /// Пассивная способность: Регенерация - восстанавливает здоровье каждый ход
-    /// </summary>
     [DataContract]
     public class RegenerationAbility : PassiveAbilityBase
     {

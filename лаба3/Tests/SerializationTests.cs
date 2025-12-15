@@ -6,24 +6,17 @@ using лаба3.Core.Board;
 using лаба3.Core.GameState;
 using лаба3.Core.Models;
 using лаба3.Services.Serialization;
-using лаба3.Tests;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace лаба3.Tests
 {
-    /// <summary>
-    /// Тесты для сериализации
-    /// </summary>
+    [TestClass]
     public class SerializationTests
     {
-        public static void RunAllTests()
+        [TestMethod]
+        public void Test_GameStateSerializer_SaveToFile()
         {
-            TestGameStateSerialization();
-            TestUnitSerialization();
-            Console.WriteLine("Все тесты Serialization пройдены успешно!");
-        }
-
-        static void TestGameStateSerialization()
-        {
+            // Arrange
             var serializer = new GameStateSerializer();
             var gameState = new GameState();
             gameState.Board = new GameBoard(10, 10);
@@ -36,16 +29,14 @@ namespace лаба3.Tests
             gameState.Board.PlaceUnit(unit, unit.Position);
 
             string testFile = "test_save.json";
+
             try
             {
+                // Act
                 serializer.SaveToFile(gameState, testFile);
-                TestHelper.AssertTrue(File.Exists(testFile), "Файл сохранения должен быть создан");
 
-                var loadedState = serializer.LoadFromFile(testFile);
-                TestHelper.AssertNotNull(loadedState);
-                TestHelper.AssertEquals(gameState.Board.Width, loadedState.Board.Width);
-                TestHelper.AssertEquals(gameState.Units.Count, loadedState.Units.Count);
-                TestHelper.AssertEquals(gameState.Units[0].Name, loadedState.Units[0].Name);
+                // Assert
+                Assert.IsTrue(File.Exists(testFile), "Файл сохранения должен быть создан");
             }
             finally
             {
@@ -54,8 +45,46 @@ namespace лаба3.Tests
             }
         }
 
-        static void TestUnitSerialization()
+        [TestMethod]
+        public void Test_GameStateSerializer_LoadFromFile()
         {
+            // Arrange
+            var serializer = new GameStateSerializer();
+            var gameState = new GameState();
+            gameState.Board = new GameBoard(10, 10);
+            gameState.Board.AddObstacle(new Position(3, 3));
+
+            var unit = new Unit("Тестовый воин", new Position(5, 5), 100, 15, 5, 3, 2);
+            gameState.Units.Add(unit);
+            gameState.Board.PlaceUnit(unit, unit.Position);
+
+            string testFile = "test_save.json";
+
+            try
+            {
+                serializer.SaveToFile(gameState, testFile);
+
+                // Act
+                var loadedState = serializer.LoadFromFile(testFile);
+
+                // Assert
+                Assert.IsNotNull(loadedState);
+                Assert.AreEqual(gameState.Board.Width, loadedState.Board.Width);
+                Assert.AreEqual(gameState.Board.Height, loadedState.Board.Height);
+                Assert.AreEqual(gameState.Units.Count, loadedState.Units.Count);
+                Assert.AreEqual(gameState.Units[0].Name, loadedState.Units[0].Name);
+            }
+            finally
+            {
+                if (File.Exists(testFile))
+                    File.Delete(testFile);
+            }
+        }
+
+        [TestMethod]
+        public void Test_GameStateSerializer_UnitSerialization()
+        {
+            // Arrange
             var serializer = new GameStateSerializer();
             var unit = new Unit("Тест", new Position(1, 1), 100, 15, 5, 3, 2);
             unit.TakeDamage(30);
@@ -66,17 +95,54 @@ namespace лаба3.Tests
             gameState.Units.Add(unit);
 
             string testFile = "test_unit_save.json";
+
             try
             {
                 serializer.SaveToFile(gameState, testFile);
-                var loadedState = serializer.LoadFromFile(testFile);
 
+                // Act
+                var loadedState = serializer.LoadFromFile(testFile);
                 var loadedUnit = loadedState.Units[0];
-                TestHelper.AssertEquals(unit.Name, loadedUnit.Name);
-                TestHelper.AssertEquals(unit.Health, loadedUnit.Health);
-                TestHelper.AssertEquals(unit.MaxHealth, loadedUnit.MaxHealth);
-                TestHelper.AssertEquals(unit.ActiveAbilities.Count(), loadedUnit.ActiveAbilities.Count());
-                TestHelper.AssertEquals(unit.PassiveAbilities.Count(), loadedUnit.PassiveAbilities.Count());
+
+                // Assert
+                Assert.AreEqual(unit.Name, loadedUnit.Name);
+                Assert.AreEqual(unit.Health, loadedUnit.Health);
+                Assert.AreEqual(unit.MaxHealth, loadedUnit.MaxHealth);
+                Assert.AreEqual(unit.Attack, loadedUnit.Attack);
+                Assert.AreEqual(unit.Defense, loadedUnit.Defense);
+            }
+            finally
+            {
+                if (File.Exists(testFile))
+                    File.Delete(testFile);
+            }
+        }
+
+        [TestMethod]
+        public void Test_GameStateSerializer_AbilitiesSerialization()
+        {
+            // Arrange
+            var serializer = new GameStateSerializer();
+            var unit = new Unit("Тест", new Position(1, 1), 100, 15, 5, 3, 2);
+            unit.AddActiveAbility(new FireballAbility());
+            unit.AddPassiveAbility(new RegenerationAbility());
+
+            var gameState = new GameState();
+            gameState.Units.Add(unit);
+
+            string testFile = "test_abilities_save.json";
+
+            try
+            {
+                serializer.SaveToFile(gameState, testFile);
+
+                // Act
+                var loadedState = serializer.LoadFromFile(testFile);
+                var loadedUnit = loadedState.Units[0];
+
+                // Assert
+                Assert.AreEqual(unit.ActiveAbilities.Count(), loadedUnit.ActiveAbilities.Count());
+                Assert.AreEqual(unit.PassiveAbilities.Count(), loadedUnit.PassiveAbilities.Count());
             }
             finally
             {
@@ -86,4 +152,3 @@ namespace лаба3.Tests
         }
     }
 }
-

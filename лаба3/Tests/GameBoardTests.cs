@@ -1,66 +1,148 @@
 using System;
 using лаба3.Core.Board;
 using лаба3.Core.Models;
-using лаба3.Tests;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace лаба3.Tests
 {
-    /// <summary>
-    /// Тесты для класса GameBoard
-    /// </summary>
+    [TestClass]
     public class GameBoardTests
     {
-        public static void RunAllTests()
+        [TestMethod]
+        public void Test_GameBoard_ValidCreation()
         {
-            TestBoardCreation();
-            TestObstacles();
-            TestUnitPlacement();
-            TestMovement();
-            Console.WriteLine("Все тесты GameBoard пройдены успешно!");
-        }
-
-        static void TestBoardCreation()
-        {
+            // Arrange & Act
             var board = new GameBoard(10, 10);
-            TestHelper.AssertEquals(10, board.Width);
-            TestHelper.AssertEquals(10, board.Height);
 
-            var pos = new Position(5, 5);
-            TestHelper.AssertTrue(board.IsValidPosition(pos));
-            TestHelper.AssertEquals(CellType.Empty, board.GetCellType(pos));
+            // Assert
+            Assert.AreEqual(10, board.Width);
+            Assert.AreEqual(10, board.Height);
         }
 
-        static void TestObstacles()
+        [TestMethod]
+        public void Test_GameBoard_DefaultCreation()
         {
+            // Arrange & Act
+            var board = new GameBoard();
+
+            // Assert
+            Assert.AreEqual(10, board.Width);
+            Assert.AreEqual(10, board.Height);
+        }
+
+        [TestMethod]
+        public void Test_GameBoard_IsValidPosition_Valid()
+        {
+            // Arrange
+            var board = new GameBoard(10, 10);
+            var pos = new Position(5, 5);
+
+            // Act & Assert
+            Assert.IsTrue(board.IsValidPosition(pos));
+        }
+
+        [TestMethod]
+        public void Test_GameBoard_IsValidPosition_Invalid()
+        {
+            // Arrange
+            var board = new GameBoard(10, 10);
+            var pos1 = new Position(-1, 5);
+            var pos2 = new Position(5, -1);
+            var pos3 = new Position(10, 5);
+            var pos4 = new Position(5, 10);
+
+            // Act & Assert
+            Assert.IsFalse(board.IsValidPosition(pos1));
+            Assert.IsFalse(board.IsValidPosition(pos2));
+            Assert.IsFalse(board.IsValidPosition(pos3));
+            Assert.IsFalse(board.IsValidPosition(pos4));
+        }
+
+        [TestMethod]
+        public void Test_GameBoard_AddObstacle()
+        {
+            // Arrange
+            var board = new GameBoard(10, 10);
+            var pos = new Position(3, 3);
+
+            // Act
+            board.AddObstacle(pos);
+
+            // Assert
+            Assert.AreEqual(CellType.Obstacle, board.GetCellType(pos));
+            Assert.IsFalse(board.CanMoveTo(pos));
+        }
+
+        [TestMethod]
+        public void Test_GameBoard_CanMoveTo_EmptyCell()
+        {
+            // Arrange
+            var board = new GameBoard(10, 10);
+            var pos = new Position(5, 5);
+
+            // Act & Assert
+            Assert.IsTrue(board.CanMoveTo(pos));
+        }
+
+        [TestMethod]
+        public void Test_GameBoard_CanMoveTo_Obstacle()
+        {
+            // Arrange
             var board = new GameBoard(10, 10);
             var pos = new Position(3, 3);
             board.AddObstacle(pos);
-            TestHelper.AssertEquals(CellType.Obstacle, board.GetCellType(pos));
-            TestHelper.AssertFalse(board.CanMoveTo(pos));
+
+            // Act & Assert
+            Assert.IsFalse(board.CanMoveTo(pos));
         }
 
-        static void TestUnitPlacement()
+        [TestMethod]
+        public void Test_GameBoard_PlaceUnit_Valid()
         {
+            // Arrange
             var board = new GameBoard(10, 10);
             var unit = new Unit("Тест", new Position(0, 0), 100, 10, 5, 3, 2);
             var pos = new Position(2, 2);
 
-            TestHelper.AssertTrue(board.PlaceUnit(unit, pos));
-            TestHelper.AssertEquals(unit, board.GetUnitAt(pos));
-            TestHelper.AssertFalse(board.CanMoveTo(pos), "Клетка с существом должна быть недоступна");
+            // Act
+            bool result = board.PlaceUnit(unit, pos);
+
+            // Assert
+            Assert.IsTrue(result);
+            Assert.AreEqual(unit, board.GetUnitAt(pos));
+            Assert.IsFalse(board.CanMoveTo(pos), "Клетка с существом должна быть недоступна");
         }
 
-        static void TestMovement()
+        [TestMethod]
+        public void Test_GameBoard_PlaceUnit_InvalidPosition()
         {
+            // Arrange
             var board = new GameBoard(10, 10);
             var unit = new Unit("Тест", new Position(0, 0), 100, 10, 5, 3, 2);
-            board.PlaceUnit(unit, new Position(1, 1));
+            var pos = new Position(15, 15);
 
-            var newPos = new Position(2, 2);
-            board.RemoveUnit(unit);
-            TestHelper.AssertTrue(board.PlaceUnit(unit, newPos));
-            TestHelper.AssertEquals(newPos, unit.Position);
+            // Act
+            bool result = board.PlaceUnit(unit, pos);
+
+            // Assert
+            Assert.IsFalse(result);
+        }
+
+        [TestMethod]
+        public void Test_GameBoard_GetUnitAt()
+        {
+            // Arrange
+            var board = new GameBoard(10, 10);
+            var unit = new Unit("Тест", new Position(0, 0), 100, 10, 5, 3, 2);
+            var pos = new Position(2, 2);
+            board.PlaceUnit(unit, pos);
+
+            // Act
+            var foundUnit = board.GetUnitAt(pos);
+
+            // Assert
+            Assert.IsNotNull(foundUnit);
+            Assert.AreEqual(unit, foundUnit);
         }
     }
 }
-

@@ -10,9 +10,6 @@ using лаба3.Core.Models;
 
 namespace лаба3.Services.Serialization
 {
-    /// <summary>
-    /// Сервис для сериализации и десериализации состояния игры
-    /// </summary>
     public class GameStateSerializer
     {
         private readonly DataContractJsonSerializer _serializer;
@@ -38,9 +35,6 @@ namespace лаба3.Services.Serialization
             _serializer = new DataContractJsonSerializer(typeof(GameState), settings);
         }
 
-        /// <summary>
-        /// Сохраняет состояние игры в файл
-        /// </summary>
         public void SaveToFile(GameState gameState, string filePath)
         {
             if (gameState == null)
@@ -62,9 +56,6 @@ namespace лаба3.Services.Serialization
             }
         }
 
-        /// <summary>
-        /// Загружает состояние игры из файла
-        /// </summary>
         public GameState LoadFromFile(string filePath)
         {
             if (string.IsNullOrWhiteSpace(filePath))
@@ -93,9 +84,6 @@ namespace лаба3.Services.Serialization
             }
         }
 
-        /// <summary>
-        /// Сериализует состояние игры в строку JSON
-        /// </summary>
         public string SerializeToString(GameState gameState)
         {
             if (gameState == null)
@@ -115,9 +103,6 @@ namespace лаба3.Services.Serialization
             }
         }
 
-        /// <summary>
-        /// Десериализует состояние игры из строки JSON
-        /// </summary>
         public GameState DeserializeFromString(string json)
         {
             if (string.IsNullOrWhiteSpace(json))

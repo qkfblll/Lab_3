@@ -3,9 +3,6 @@ using System.Runtime.Serialization;
 
 namespace лаба3.Core.Models
 {
-    /// <summary>
-    /// Представляет позицию на игровом поле
-    /// </summary>
     [Serializable]
     [DataContract]
     public class Position : IEquatable<Position>
@@ -24,9 +21,6 @@ namespace лаба3.Core.Models
 
         public Position() : this(0, 0) { }
 
-        /// <summary>
-        /// Вычисляет расстояние до другой позиции
-        /// </summary>
         public double DistanceTo(Position other)
         {
             if (other == null) return double.MaxValue;
@@ -35,9 +29,6 @@ namespace лаба3.Core.Models
             return Math.Sqrt(dx * dx + dy * dy);
         }
 
-        /// <summary>
-        /// Вычисляет манхэттенское расстояние до другой позиции
-        /// </summary>
         public int ManhattanDistance(Position other)
         {
             if (other == null) return int.MaxValue;

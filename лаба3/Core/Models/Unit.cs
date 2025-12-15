@@ -6,9 +6,6 @@ using лаба3.Core.Abilities;
 
 namespace лаба3.Core.Models
 {
-    /// <summary>
-    /// Базовый класс для игровых существ
-    /// </summary>
     [Serializable]
     [DataContract]
     public class Unit : IUnit
@@ -41,6 +38,9 @@ namespace лаба3.Core.Models
 
         [DataMember]
         public int AttackRange { get; private set; }
+
+        [DataMember]
+        public Side Side { get; set; }
 
         [DataMember]
         public List<ActiveAbilityBase> ActiveAbilitiesData { get; set; }
@@ -89,7 +89,7 @@ namespace лаба3.Core.Models
         public bool IsAlive => Health > 0;
 
         public Unit(string name, Position position, int maxHealth, int attack, int defense, 
-                   int movementRange, int attackRange)
+                   int movementRange, int attackRange, Side side = Side.Player1)
         {
             Id = _nextId++;
             Name = name;
@@ -100,11 +100,12 @@ namespace лаба3.Core.Models
             Defense = defense;
             MovementRange = movementRange;
             AttackRange = attackRange;
+            Side = side;
             ActiveAbilitiesData = new List<ActiveAbilityBase>();
             PassiveAbilitiesData = new List<PassiveAbilityBase>();
         }
 
-        public Unit() : this("Unknown", new Position(0, 0), 100, 10, 5, 3, 2)
+        public Unit() : this("Unknown", new Position(0, 0), 100, 10, 5, 3, 2, Side.Player1)
         {
         }
 
@@ -119,9 +120,6 @@ namespace лаба3.Core.Models
             Health = Math.Min(MaxHealth, Health + amount);
         }
 
-        /// <summary>
-        /// Добавляет активную способность
-        /// </summary>
         public void AddActiveAbility(ActiveAbilityBase ability)
         {
             if (ability != null)
@@ -133,9 +131,6 @@ namespace лаба3.Core.Models
             }
         }
 
-        /// <summary>
-        /// Добавляет пассивную способность
-        /// </summary>
         public void AddPassiveAbility(PassiveAbilityBase ability)
         {
             if (ability != null)

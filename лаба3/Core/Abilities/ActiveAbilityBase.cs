@@ -4,9 +4,6 @@ using лаба3.Core.Models;
 
 namespace лаба3.Core.Abilities
 {
-    /// <summary>
-    /// Базовый класс для активных способностей
-    /// </summary>
     [Serializable]
     [DataContract]
     public abstract class ActiveAbilityBase : IActiveAbility
@@ -39,14 +36,8 @@ namespace лаба3.Core.Abilities
             return result;
         }
 
-        /// <summary>
-        /// Выполняет логику способности
-        /// </summary>
         protected abstract bool Execute(IUnit caster, Position target);
 
-        /// <summary>
-        /// Уменьшает кулдаун на 1
-        /// </summary>
         public void ReduceCooldown()
         {
             if (CurrentCooldown > 0)

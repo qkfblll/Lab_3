@@ -7,7 +7,6 @@ using лаба3.Core.Board;
 using лаба3.Core.Models;
 using GameEngineService = лаба3.Services.GameEngine.GameEngine;
 using лаба3.Services.Serialization;
-using лаба3.Tests;
 
 namespace лаба3
 {
@@ -22,13 +21,6 @@ namespace лаба3
             Console.OutputEncoding = System.Text.Encoding.UTF8;
             Console.WriteLine("=== Минималистичная настольная военная игра ===");
             Console.WriteLine();
-
-            // Запуск тестов, если передан аргумент "test"
-            if (args.Length > 0 && args[0].ToLower() == "test")
-            {
-                RunTests();
-                return;
-            }
 
             // Попытка загрузить сохраненную игру
             if (System.IO.File.Exists(SaveFileName))
@@ -78,24 +70,24 @@ namespace лаба3
             board.AddObstacle(new Position(7, 6));
 
             // Создаем существ для игрока 1
-            var warrior1 = new Unit("Воин 1", new Position(1, 1), 100, 15, 5, 3, 2);
+            var warrior1 = new Unit("Воин 1", new Position(1, 1), 100, 15, 5, 3, 2, Side.Player1);
             warrior1.AddActiveAbility(new FireballAbility(30, 2, 2));
             warrior1.AddPassiveAbility(new BloodFuryAbility(15));
             _gameEngine.AddUnit(warrior1, warrior1.Position);
 
-            var mage1 = new Unit("Маг 1", new Position(2, 1), 80, 10, 3, 2, 4);
+            var mage1 = new Unit("Маг 1", new Position(2, 1), 80, 10, 3, 2, 4, Side.Player1);
             mage1.AddActiveAbility(new FireballAbility(40, 3, 3));
             mage1.AddActiveAbility(new HealAbility(30, 2));
             mage1.AddPassiveAbility(new RegenerationAbility(5));
             _gameEngine.AddUnit(mage1, mage1.Position);
 
             // Создаем существ для игрока 2
-            var warrior2 = new Unit("Воин 2", new Position(8, 8), 100, 15, 5, 3, 2);
+            var warrior2 = new Unit("Воин 2", new Position(8, 8), 100, 15, 5, 3, 2, Side.Player2);
             warrior2.AddActiveAbility(new FireballAbility(30, 2, 2));
             warrior2.AddPassiveAbility(new BloodFuryAbility(15));
             _gameEngine.AddUnit(warrior2, warrior2.Position);
 
-            var mage2 = new Unit("Маг 2", new Position(9, 8), 80, 10, 3, 2, 4);
+            var mage2 = new Unit("Маг 2", new Position(9, 8), 80, 10, 3, 2, 4, Side.Player2);
             mage2.AddActiveAbility(new FireballAbility(40, 3, 3));
             mage2.AddActiveAbility(new HealAbility(30, 2));
             mage2.AddPassiveAbility(new RegenerationAbility(5));
@@ -106,10 +98,56 @@ namespace лаба3
 
         static void RunGame()
         {
+            bool gameEnded = false;
+            
             while (true)
             {
+                // Проверяем условия победы перед каждым ходом
+                if (!gameEnded && _gameEngine.CheckWinCondition())
+                {
+                    gameEnded = true;
+                    Console.WriteLine();
+                    Console.WriteLine("=== ИГРА ЗАВЕРШЕНА ===");
+                    Console.WriteLine("Нажмите любую клавишу для продолжения...");
+                    Console.ReadKey();
+                }
+                
+                string choice;
+                
+                if (gameEnded)
+                {
+                    Console.WriteLine();
+                    Console.WriteLine("=== Игра завершена ===");
+                    Console.WriteLine("1. Показать состояние поля");
+                    Console.WriteLine("2. Показать информацию о существах");
+                    Console.WriteLine("8. Показать лог");
+                    Console.WriteLine("0. Выход");
+                    Console.Write("Выберите действие: ");
+
+                    choice = Console.ReadLine();
+                    
+                    switch (choice)
+                    {
+                        case "1":
+                            ShowBoard();
+                            break;
+                        case "2":
+                            ShowUnits();
+                            break;
+                        case "8":
+                            ShowLog();
+                            break;
+                        case "0":
+                            return;
+                        default:
+                            Console.WriteLine("Неверный выбор");
+                            break;
+                    }
+                    continue;
+                }
+                
                 Console.WriteLine();
-                Console.WriteLine("=== Меню ===");
+                Console.WriteLine($"=== Меню (Ход {_gameEngine.CurrentTurn}, Сторона: {_gameEngine.CurrentSide}) ===");
                 Console.WriteLine("1. Показать состояние поля");
                 Console.WriteLine("2. Показать информацию о существах");
                 Console.WriteLine("3. Переместить существо");
@@ -121,7 +159,7 @@ namespace лаба3
                 Console.WriteLine("0. Выход");
                 Console.Write("Выберите действие: ");
 
-                var choice = Console.ReadLine();
+                choice = Console.ReadLine();
 
                 try
                 {
@@ -144,11 +182,6 @@ namespace лаба3
                             break;
                         case "6":
                             _gameEngine.EndTurn();
-                            if (_gameEngine.CheckWinCondition())
-                            {
-                                Console.WriteLine("Игра окончена!");
-                                return;
-                            }
                             break;
                         case "7":
                             SaveGame();
@@ -220,9 +253,44 @@ namespace лаба3
                 return;
             }
 
-            foreach (var unit in units)
+            // Группируем по сторонам
+            var player1Units = units.Where(u => u.Side == Side.Player1).ToList();
+            var player2Units = units.Where(u => u.Side == Side.Player2).ToList();
+
+            Console.WriteLine($"=== Игрок 1 ({player1Units.Count} юнитов) ===");
+            foreach (var unit in player1Units)
             {
-                Console.WriteLine($"ID: {unit.Id}, {unit.Name}");
+                Console.WriteLine($"ID: {unit.Id}, {unit.Name} (Сторона: {unit.Side})");
+                Console.WriteLine($"  Позиция: {unit.Position}");
+                Console.WriteLine($"  Здоровье: {unit.Health}/{unit.MaxHealth}");
+                Console.WriteLine($"  Атака: {unit.Attack}, Защита: {unit.Defense}");
+                Console.WriteLine($"  Движение: {unit.MovementRange}, Дальность атаки: {unit.AttackRange}");
+
+                if (unit.ActiveAbilities.Any())
+                {
+                    Console.WriteLine("  Активные способности:");
+                    foreach (var ability in unit.ActiveAbilities.Cast<Core.Abilities.ActiveAbilityBase>())
+                    {
+                        Console.WriteLine($"    - {ability.Name}: {ability.Description}");
+                    }
+                }
+
+                if (unit.PassiveAbilities.Any())
+                {
+                    Console.WriteLine("  Пассивные способности:");
+                    foreach (var ability in unit.PassiveAbilities)
+                    {
+                        Console.WriteLine($"    - {ability.Name}: {ability.Description}");
+                    }
+                    Console.WriteLine("    (Применяются при завершении хода)");
+                }
+                Console.WriteLine();
+            }
+
+            Console.WriteLine($"=== Игрок 2 ({player2Units.Count} юнитов) ===");
+            foreach (var unit in player2Units)
+            {
+                Console.WriteLine($"ID: {unit.Id}, {unit.Name} (Сторона: {unit.Side})");
                 Console.WriteLine($"  Позиция: {unit.Position}");
                 Console.WriteLine($"  Здоровье: {unit.Health}/{unit.MaxHealth}");
                 Console.WriteLine($"  Атака: {unit.Attack}, Защита: {unit.Defense}");
@@ -411,35 +479,6 @@ namespace лаба3
             foreach (var entry in log)
             {
                 Console.WriteLine(entry);
-            }
-        }
-
-        static void RunTests()
-        {
-            Console.WriteLine("=== Запуск модульных тестов ===");
-            Console.WriteLine();
-
-            try
-            {
-                PositionTests.RunAllTests();
-                UnitTests.RunAllTests();
-                GameBoardTests.RunAllTests();
-                GameEngineTests.RunAllTests();
-                SerializationTests.RunAllTests();
-
-                Console.WriteLine();
-                Console.WriteLine("=== Все тесты пройдены успешно! ===");
-            }
-            catch (AssertionException ex)
-            {
-                Console.WriteLine($"ОШИБКА ТЕСТА: {ex.Message}");
-                Environment.Exit(1);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"КРИТИЧЕСКАЯ ОШИБКА: {ex.Message}");
-                Console.WriteLine(ex.StackTrace);
-                Environment.Exit(1);
             }
         }
     }

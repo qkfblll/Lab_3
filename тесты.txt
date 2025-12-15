@@ -1,0 +1,407 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System;
+using System.Runtime.ConstrainedExecution;
+using TransportStore;
+
+
+namespace TransportStoreTests
+{
+    [TestClass]
+    public class TransportVehicleTests
+    {
+        [TestMethod]
+        public void Test_TransportVehicle_ValidCreation()
+        {
+            // Arrange & Act
+            var vehicle = new TransportVehicle("ModelX", "Tesla", 100, 1500, 50000);
+
+            // Assert
+            Assert.AreEqual("ModelX", vehicle.Model);
+            Assert.AreEqual("Tesla", vehicle.Manufacturer);
+            Assert.AreEqual(100, vehicle.Speed);
+            Assert.AreEqual(1500, vehicle.Weight);
+            Assert.AreEqual(50000, vehicle.Price);
+        }
+
+        [TestMethod]
+        public void Test_TransportVehicle_DefaultValues()
+        {
+            // Arrange & Act
+            var vehicle = new TransportVehicle();
+
+            // Assert
+            Assert.AreEqual("Unknown", vehicle.Model);
+            Assert.AreEqual("Generic", vehicle.Manufacturer);
+            Assert.AreEqual(10, vehicle.Speed);
+            Assert.AreEqual(50, vehicle.Weight);
+            Assert.AreEqual(100, vehicle.Price);
+        }
+    }
+
+    [TestClass]
+    public class ElectricScooterTests
+    {
+        [TestMethod]
+        public void Test_ElectricScooter_ValidCreation()
+        {
+            // Arrange & Act
+            var scooter = new ElectricScooter("Mi Pro 2", "Xiaomi", 25, 15, 450, 600);
+
+            // Assert
+            Assert.AreEqual("Mi Pro 2", scooter.Model);
+            Assert.AreEqual("Xiaomi", scooter.Manufacturer);
+            Assert.AreEqual(25, scooter.Speed);
+            Assert.AreEqual(15, scooter.Weight);
+            Assert.AreEqual(450, scooter.Price);
+            Assert.AreEqual(600, scooter.BatteryCapacity);
+        }
+
+        [TestMethod]
+        public void Test_ElectricScooter_ValidSpeed()
+        {
+            // Arrange
+            var scooter = new ElectricScooter();
+
+            // Act
+            scooter.Speed = 30;
+
+            // Assert
+            Assert.AreEqual(30, scooter.Speed);
+        }
+
+        [TestMethod]
+        public void Test_ElectricScooter_InvalidSpeed_TooLow()
+        {
+            // Arrange
+            var scooter = new ElectricScooter();
+
+            // Act
+            scooter.Speed = 3;
+
+            // Assert - должно установиться значение по умолчанию 25
+            Assert.AreEqual(25, scooter.Speed);
+        }
+
+        [TestMethod]
+        public void Test_ElectricScooter_InvalidSpeed_TooHigh()
+        {
+            // Arrange
+            var scooter = new ElectricScooter();
+
+            // Act
+            scooter.Speed = 70;
+
+            // Assert - должно установиться значение по умолчанию 25
+            Assert.AreEqual(25, scooter.Speed);
+        }
+
+        [TestMethod]
+        public void Test_ElectricScooter_ValidWeight()
+        {
+            // Arrange
+            var scooter = new ElectricScooter();
+
+            // Act
+            scooter.Weight = 20;
+
+            // Assert
+            Assert.AreEqual(20, scooter.Weight);
+        }
+
+        [TestMethod]
+        public void Test_ElectricScooter_InvalidWeight_TooLow()
+        {
+            // Arrange
+            var scooter = new ElectricScooter();
+
+            // Act
+            scooter.Weight = 5;
+
+            // Assert - должно установиться значение по умолчанию 15
+            Assert.AreEqual(15, scooter.Weight);
+        }
+
+        [TestMethod]
+        public void Test_ElectricScooter_InvalidWeight_TooHigh()
+        {
+            // Arrange
+            var scooter = new ElectricScooter();
+
+            // Act
+            scooter.Weight = 50;
+
+            // Assert - должно установиться значение по умолчанию 15
+            Assert.AreEqual(15, scooter.Weight);
+        }
+
+        [TestMethod]
+        public void Test_ElectricScooter_ValidBatteryCapacity()
+        {
+            // Arrange
+            var scooter = new ElectricScooter();
+
+            // Act
+            scooter.BatteryCapacity = 1000;
+
+            // Assert
+            Assert.AreEqual(1000, scooter.BatteryCapacity);
+        }
+
+        [TestMethod]
+        public void Test_ElectricScooter_InvalidBatteryCapacity_Zero()
+        {
+            // Arrange
+            var scooter = new ElectricScooter();
+
+            // Act
+            scooter.BatteryCapacity = 0;
+
+            // Assert - должно установиться значение по умолчанию 500
+            Assert.AreEqual(500, scooter.BatteryCapacity);
+        }
+
+        [TestMethod]
+        public void Test_ElectricScooter_InvalidBatteryCapacity_TooHigh()
+        {
+            // Arrange
+            var scooter = new ElectricScooter();
+
+            // Act
+            scooter.BatteryCapacity = 2500;
+
+            // Assert - должно установиться значение по умолчанию 500
+            Assert.AreEqual(500, scooter.BatteryCapacity);
+        }
+    }
+
+    [TestClass]
+    public class CarTests
+    {
+        [TestMethod]
+        public void Test_Car_ValidCreation()
+        {
+            // Arrange & Act
+            var car = new Car("Model S", "Tesla", 250, 2000, 80000, 500);
+
+            // Assert
+            Assert.AreEqual("Model S", car.Model);
+            Assert.AreEqual("Tesla", car.Manufacturer);
+            Assert.AreEqual(250, car.Speed);
+            Assert.AreEqual(2000, car.Weight);
+            Assert.AreEqual(80000, car.Price);
+            Assert.AreEqual(500, car.EnginePower);
+        }
+        [TestMethod]
+        public void Test_Car_ValidSpeed()
+        {
+            // Arrange
+            var car = new Car();
+
+            // Act
+            car.Speed = 200;
+
+            // Assert
+            Assert.AreEqual(200, car.Speed);
+        }
+
+        [TestMethod]
+        public void Test_Car_InvalidSpeed_TooLow()
+        {
+            // Arrange
+            var car = new Car();
+
+            // Act
+            car.Speed = 20;
+
+            // Assert - должно установиться значение по умолчанию 120
+            Assert.AreEqual(120, car.Speed);
+        }
+
+        [TestMethod]
+        public void Test_Car_InvalidSpeed_TooHigh()
+        {
+            // Arrange
+            var car = new Car();
+
+            // Act
+            car.Speed = 500;
+
+            // Assert - должно установиться значение по умолчанию 120
+            Assert.AreEqual(120, car.Speed);
+        }
+
+        [TestMethod]
+        public void Test_Car_ValidWeight()
+        {
+            // Arrange
+            var car = new Car();
+
+            // Act
+            car.Weight = 1500;
+
+            // Assert
+            Assert.AreEqual(1500, car.Weight);
+        }
+
+        [TestMethod]
+        public void Test_Car_InvalidWeight_TooLow()
+        {
+            // Arrange
+            var car = new Car();
+
+            // Act
+            car.Weight = 500;
+
+            // Assert - должно установиться значение по умолчанию 1500
+            Assert.AreEqual(1500, car.Weight);
+        }
+
+        [TestMethod]
+        public void Test_Car_InvalidWeight_TooHigh()
+        {
+            // Arrange
+            var car = new Car();
+
+            // Act
+            car.Weight = 3500;
+
+            // Assert - должно установиться значение по умолчанию 1500
+            Assert.AreEqual(1500, car.Weight);
+        }
+
+        [TestMethod]
+        public void Test_Car_ValidEnginePower()
+        {
+            // Arrange
+            var car = new Car();
+
+            // Act
+            car.EnginePower = 200;
+
+            // Assert
+            Assert.AreEqual(200, car.EnginePower);
+        }
+
+        [TestMethod]
+        public void Test_Car_InvalidEnginePower_Zero()
+        {
+            // Arrange
+            var car = new Car();
+
+            // Act
+            car.EnginePower = 0;
+
+            // Assert - должно установиться значение по умолчанию 100
+            Assert.AreEqual(100, car.EnginePower);
+        }
+    }
+
+    [TestClass]
+    public class InputUtilsTests
+    {
+        [TestMethod]
+        public void Test_InputUtils_GetValidInput_ValidValue()
+        {
+            // Arrange
+            using (var stringReader = new System.IO.StringReader("50"))
+            {
+                Console.SetIn(stringReader);
+
+                // Act
+                double result = InputUtils.GetValidInput("Enter value: ", 0.0, 100.0);
+
+                // Assert
+                Assert.AreEqual(50, result);
+            }
+        }
+
+        [TestMethod]
+        public void Test_InputUtils_GetValidInput_InvalidThenValid()
+        {
+            // Arrange
+            using (var stringReader = new System.IO.StringReader("150\n50"))
+            {
+                Console.SetIn(stringReader);
+
+                // Act
+                double result = InputUtils.GetValidInput("Enter value: ", 0.0, 100.0);
+
+                // Assert
+                Assert.AreEqual(50, result);
+            }
+        }
+    }
+
+    [TestClass]
+    public class PolymorphismTests
+    {
+        [TestMethod]
+        public void Test_Polymorphism_PrintInfo()
+        {
+            // Arrange
+            var vehicle = new TransportVehicle("Base", "Manufacturer", 50, 100, 1000);
+            var scooter = new ElectricScooter("Scooter", "Xiaomi", 25, 15, 400, 500);
+            var car = new Car("Car", "Tesla", 200, 1500, 50000, 300);
+
+            // Act & Assert - проверяем, что каждый объект вызывает свой переопределенный метод
+            // Для этого можно проверить, что метод не бросает исключение
+            try
+            {
+                vehicle.PrintInfo();
+                scooter.PrintInfo();
+                car.PrintInfo();
+
+                // Если дошли сюда - тест пройден
+                Assert.IsTrue(true);
+            }
+            catch
+            {
+                Assert.Fail("PrintInfo method failed for one of the objects");
+            }
+        }
+    }
+
+    
+    [TestClass]
+    public class EdgeCaseTests
+    {
+        [TestMethod]
+        public void Test_TransportVehicle_InvalidPrice()
+        {
+            // Arrange
+            var vehicle = new TransportVehicle();
+
+            // Act
+            vehicle.Price = -100;
+
+            // Assert - должно установиться значение по умолчанию 100
+            Assert.AreEqual(100, vehicle.Price);
+        }
+
+        [TestMethod]
+        public void Test_TransportVehicle_InvalidSpeed()
+        {
+            // Arrange
+            var vehicle = new TransportVehicle();
+
+            // Act
+            vehicle.Speed = -10;
+
+            // Assert - должно установиться значение по умолчанию 10
+            Assert.AreEqual(10, vehicle.Speed);
+        }
+
+        [TestMethod]
+        public void Test_TransportVehicle_InvalidWeight()
+        {
+            // Arrange
+            var vehicle = new TransportVehicle();
+
+            // Act
+            vehicle.Weight = -50;
+
+            // Assert - должно установиться значение по умолчанию 50
+            Assert.AreEqual(50, vehicle.Weight);
+        }
+    }
+}

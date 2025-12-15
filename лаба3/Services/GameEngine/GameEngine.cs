@@ -9,9 +9,6 @@ using лаба3.Core.Models;
 
 namespace лаба3.Services.GameEngine
 {
-    /// <summary>
-    /// Игровой движок, управляющий логикой игры
-    /// </summary>
     public class GameEngine
     {
         private GameState _gameState;
@@ -20,6 +17,7 @@ namespace лаба3.Services.GameEngine
         public GameState State => _gameState;
         public int CurrentTurn => _gameState.CurrentTurn;
         public int CurrentPlayerIndex => _gameState.CurrentPlayerIndex;
+        public Side CurrentSide => (Side)_gameState.CurrentPlayerIndex;
 
         public GameEngine(int boardWidth = 10, int boardHeight = 10)
         {
@@ -36,9 +34,6 @@ namespace лаба3.Services.GameEngine
             _random = new Random();
         }
 
-        /// <summary>
-        /// Добавляет существо на поле
-        /// </summary>
         public bool AddUnit(Unit unit, Position position)
         {
             if (unit == null || position == null)
@@ -53,13 +48,17 @@ namespace лаба3.Services.GameEngine
             return false;
         }
 
-        /// <summary>
-        /// Перемещает существо
-        /// </summary>
         public bool MoveUnit(Unit unit, Position newPosition)
         {
             if (unit == null || !unit.IsAlive)
                 return false;
+
+            // Проверяем, что юнит принадлежит текущей стороне
+            if (unit.Side != CurrentSide)
+            {
+                Log($"{unit.Name} не принадлежит текущей стороне ({CurrentSide})");
+                return false;
+            }
 
             if (!_gameState.Board.IsValidPosition(newPosition))
                 return false;
@@ -81,9 +80,6 @@ namespace лаба3.Services.GameEngine
             return true;
         }
 
-        /// <summary>
-        /// Атакует цель
-        /// </summary>
         public bool Attack(Unit attacker, Unit target)
         {
             if (attacker == null || target == null)
@@ -91,6 +87,20 @@ namespace лаба3.Services.GameEngine
 
             if (!attacker.IsAlive || !target.IsAlive)
                 return false;
+
+            // Проверяем, что атакующий принадлежит текущей стороне
+            if (attacker.Side != CurrentSide)
+            {
+                Log($"{attacker.Name} не принадлежит текущей стороне ({CurrentSide})");
+                return false;
+            }
+
+            // Проверяем, что цель принадлежит другой стороне
+            if (attacker.Side == target.Side)
+            {
+                Log($"{attacker.Name} не может атаковать союзника {target.Name}");
+                return false;
+            }
 
             int distance = attacker.Position.ManhattanDistance(target.Position);
             if (distance > attacker.AttackRange)
@@ -107,6 +117,12 @@ namespace лаба3.Services.GameEngine
             {
                 _gameState.Board.RemoveUnit(target);
                 Log($"{target.Name} погиб!");
+                
+                // Проверяем условия победы после убийства юнита
+                if (CheckWinCondition())
+                {
+                    return true;
+                }
             }
 
             return true;
@@ -129,13 +145,17 @@ namespace лаба3.Services.GameEngine
             return bonus;
         }
 
-        /// <summary>
-        /// Использует активную способность
-        /// </summary>
         public bool UseAbility(Unit caster, IActiveAbility ability, Position target)
         {
             if (caster == null || ability == null || !caster.IsAlive)
                 return false;
+
+            // Проверяем, что кастер принадлежит текущей стороне
+            if (caster.Side != CurrentSide)
+            {
+                Log($"{caster.Name} не принадлежит текущей стороне ({CurrentSide})");
+                return false;
+            }
 
             if (!caster.ActiveAbilities.Contains(ability))
             {
@@ -167,9 +187,6 @@ namespace лаба3.Services.GameEngine
             return success;
         }
 
-        /// <summary>
-        /// Применяет эффект огненного шара
-        /// </summary>
         private void ApplyFireball(Unit caster, Position center, FireballAbility fireball)
         {
             var affectedUnits = _gameState.Units
@@ -187,11 +204,11 @@ namespace лаба3.Services.GameEngine
                     Log($"{unit.Name} погиб!");
                 }
             }
+            
+            // Проверяем условия победы после применения огненного шара
+            CheckWinCondition();
         }
 
-        /// <summary>
-        /// Применяет пассивные способности всех существ
-        /// </summary>
         public void ApplyPassiveAbilities()
         {
             foreach (var unit in _gameState.GetAliveUnits().Cast<Unit>())
@@ -214,23 +231,22 @@ namespace лаба3.Services.GameEngine
             }
         }
 
-        /// <summary>
-        /// Завершает ход
-        /// </summary>
         public void EndTurn()
         {
             ApplyPassiveAbilities();
+            
+            // Переключаем сторону
             _gameState.CurrentPlayerIndex = (_gameState.CurrentPlayerIndex + 1) % 2;
+            Side newSide = (Side)_gameState.CurrentPlayerIndex;
+            
             if (_gameState.CurrentPlayerIndex == 0)
             {
                 _gameState.CurrentTurn++;
             }
-            Log($"Ход {_gameState.CurrentTurn} завершен");
+            
+            Log($"Ход {_gameState.CurrentTurn} завершен. Ход стороны: {newSide}");
         }
 
-        /// <summary>
-        /// Добавляет запись в лог
-        /// </summary>
         private void Log(string message)
         {
             string logEntry = $"[Ход {_gameState.CurrentTurn}] {message}";
@@ -238,31 +254,25 @@ namespace лаба3.Services.GameEngine
             Console.WriteLine(logEntry);
         }
 
-        /// <summary>
-        /// Получает лог игры
-        /// </summary>
         public List<string> GetGameLog()
         {
             return new List<string>(_gameState.GameLog);
         }
 
-        /// <summary>
-        /// Проверяет условия победы
-        /// </summary>
         public bool CheckWinCondition()
         {
             var aliveUnits = _gameState.GetAliveUnits().ToList();
-            var player1Units = aliveUnits.Where(u => u.Id % 2 == 1).ToList();
-            var player2Units = aliveUnits.Where(u => u.Id % 2 == 0).ToList();
+            var player1Units = aliveUnits.Where(u => u.Side == Side.Player1).ToList();
+            var player2Units = aliveUnits.Where(u => u.Side == Side.Player2).ToList();
 
             if (player1Units.Count == 0)
             {
-                Log("Игрок 2 победил!");
+                Log("Игрок 2 победил! Все юниты игрока 1 уничтожены.");
                 return true;
             }
             if (player2Units.Count == 0)
             {
-                Log("Игрок 1 победил!");
+                Log("Игрок 1 победил! Все юниты игрока 2 уничтожены.");
                 return true;
             }
             return false;

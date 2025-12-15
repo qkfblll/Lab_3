@@ -3,9 +3,6 @@ using лаба3.Core.Models;
 
 namespace лаба3.Core.Abilities.Abilities
 {
-    /// <summary>
-    /// Активная способность: Огненный шар - наносит урон по области
-    /// </summary>
     [DataContract]
     public class FireballAbility : ActiveAbilityBase
     {

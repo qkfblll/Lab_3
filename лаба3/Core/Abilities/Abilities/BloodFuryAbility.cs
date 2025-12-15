@@ -3,9 +3,6 @@ using лаба3.Core.Models;
 
 namespace лаба3.Core.Abilities.Abilities
 {
-    /// <summary>
-    /// Пассивка: если здоровье ниже половины, атаки наносят дополнительный урон.
-    /// </summary>
     [DataContract]
     public class BloodFuryAbility : PassiveAbilityBase
     {

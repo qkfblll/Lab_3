@@ -7,9 +7,6 @@ using лаба3.Core.Models;
 
 namespace лаба3.Core.GameState
 {
-    /// <summary>
-    /// Состояние игры для сериализации
-    /// </summary>
     [Serializable]
     [DataContract]
     public class GameState
@@ -45,17 +42,11 @@ namespace лаба3.Core.GameState
             Board?.RebindUnits(Units);
         }
 
-        /// <summary>
-        /// Получает все живые существа
-        /// </summary>
         public IEnumerable<Unit> GetAliveUnits()
         {
             return Units.Where(u => u.IsAlive);
         }
 
-        /// <summary>
-        /// Получает существо по ID
-        /// </summary>
         public Unit GetUnitById(int id)
         {
             return Units.FirstOrDefault(u => u.Id == id);
